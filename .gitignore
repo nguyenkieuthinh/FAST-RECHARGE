@@ -3,10 +3,13 @@
 /local.properties
 /.idea
 .DS_Store
-/build
+build/
 /captures
 .externalNativeBuild
 .cxx
+.kotlin/
+__pycache__/
+*.pyc
 local.properties
 app/google-services.json
 app/release
