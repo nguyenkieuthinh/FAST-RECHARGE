@@ -1,0 +1,60 @@
+# Kich ban chup anh review FAST-RECHARGE
+#
+# Chay:
+#   ./scripts/dev.sh --clean
+#   ./scripts/flow.sh scripts/flows/chup-anh.txt
+#
+# Moi dong:
+#   tap <text>        bam theo text (duoc phep co dau cach)
+#   tapxy <x> <y>     bam theo toa do
+#   type <chu>        nhap chu (dau cach tu doi thanh %s)
+#   clear             xoa o dang focus
+#   key <KEYCODE>     bam phim
+#   hide              an ban phim
+#   sleep <giay>      doi
+#   shot <ten>        chup -> docs/review/<ten>.png
+#   log <mode>        xem log
+#
+# Xem text/toa do dang hien: ./scripts/ui.sh
+# Anh duoc resize rong 560 px, < 1 MP.
+
+# --- 01-02: khoi dong ---
+# Neu app chua co Splash/Onboarding thi bo qua 2 dong dau.
+shot 01_splash
+sleep 2
+shot 02_onboarding
+
+# --- 03: dang nhap ---
+shot 03_dang-nhap
+tap Xem bản đồ với tư cách khách
+sleep 4
+
+# --- 08: ban do ---
+shot 08_ban-do
+tap Tìm trạm, địa chỉ, nhà vận hành
+type VinFast
+sleep 3
+shot 09_tim-kiem
+
+# --- 10: danh sach ---
+# Bam vao ket qua dau tien (doi text cho dung voi app).
+tap VinFast
+sleep 3
+shot 10_danh-sach-tram
+
+# --- 11: chi tiet ---
+tap Lưu trạm
+sleep 2
+shot 11_chi-tiet-tram
+
+# --- 12: da luu ---
+key BACK
+sleep 1
+tap Đã lưu
+sleep 3
+shot 12_da-luu
+
+# --- 07: ho so ---
+tap Hồ sơ
+sleep 2
+shot 07_ho-so

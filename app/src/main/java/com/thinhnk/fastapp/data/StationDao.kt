@@ -15,6 +15,18 @@ interface StationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(stations: List<StationEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(station: StationEntity)
+
+    @Query("DELETE FROM stations WHERE id = :id")
+    suspend fun deleteById(id: String)
+
+    @Query("SELECT * FROM stations WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<StationEntity?>
+
+    @Query("SELECT MAX(remoteUpdatedAt) FROM stations")
+    suspend fun maxRemoteUpdatedAt(): Long?
+
     @Query("DELETE FROM stations")
     suspend fun deleteAll()
 

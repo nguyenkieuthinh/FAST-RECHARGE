@@ -1,0 +1,108 @@
+digraph FAST_RECHARGE_ERD {
+  graph [
+    rankdir=LR,
+    fontname="Times New Roman",
+    fontsize=13,
+    bgcolor="white",
+    nodesep=0.35,
+    ranksep=0.85,
+    splines=true,
+    pad=0.2
+  ];
+  node [shape=plaintext, fontname="Times New Roman", fontsize=10];
+  edge [color="#555555", fontname="Times New Roman", fontsize=9, arrowsize=0.7];
+
+  User [label=<
+    <table border="1" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#D9EAD3" colspan="2"><b>users/{uid}</b></td></tr>
+      <tr><td align="left">PK</td><td align="left">uid</td></tr>
+      <tr><td align="left"></td><td align="left">email</td></tr>
+      <tr><td align="left"></td><td align="left">displayName</td></tr>
+      <tr><td align="left"></td><td align="left">role</td></tr>
+      <tr><td align="left"></td><td align="left">disabled</td></tr>
+      <tr><td align="left"></td><td align="left">createdAt</td></tr>
+    </table>>];
+
+  SavedList [label=<
+    <table border="1" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#EFEFEF" colspan="2"><b>lists/{listId}</b></td></tr>
+      <tr><td align="left">PK</td><td align="left">listId</td></tr>
+      <tr><td align="left">FK</td><td align="left">uid</td></tr>
+      <tr><td align="left"></td><td align="left">name</td></tr>
+      <tr><td align="left"></td><td align="left">createdAt</td></tr>
+    </table>>];
+
+  SavedItem [label=<
+    <table border="1" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#EFEFEF" colspan="2"><b>saved/{stationId}</b></td></tr>
+      <tr><td align="left">PK</td><td align="left">stationId</td></tr>
+      <tr><td align="left">FK</td><td align="left">listId</td></tr>
+      <tr><td align="left"></td><td align="left">listName</td></tr>
+      <tr><td align="left"></td><td align="left">addedAt</td></tr>
+    </table>>];
+
+  Station [label=<
+    <table border="1" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#FCE5CD" colspan="2"><b>stations/{id}</b></td></tr>
+      <tr><td align="left">PK</td><td align="left">id</td></tr>
+      <tr><td align="left"></td><td align="left">name</td></tr>
+      <tr><td align="left"></td><td align="left">address, lat, lng</td></tr>
+      <tr><td align="left"></td><td align="left">operator</td></tr>
+      <tr><td align="left"></td><td align="left">powers, powerPorts</td></tr>
+      <tr><td align="left"></td><td align="left">ports, status</td></tr>
+      <tr><td align="left"></td><td align="left">openHours, source</td></tr>
+      <tr><td align="left"></td><td align="left">updatedAt</td></tr>
+    </table>>];
+
+  Review [label=<
+    <table border="1" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#CFE2F3" colspan="2"><b>reviews/{id}</b></td></tr>
+      <tr><td align="left">PK</td><td align="left">id</td></tr>
+      <tr><td align="left">FK</td><td align="left">stationId</td></tr>
+      <tr><td align="left">FK</td><td align="left">uid</td></tr>
+      <tr><td align="left"></td><td align="left">userName</td></tr>
+      <tr><td align="left"></td><td align="left">stars, comment</td></tr>
+      <tr><td align="left"></td><td align="left">status, createdAt</td></tr>
+    </table>>];
+
+  Report [label=<
+    <table border="1" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#F4CCCC" colspan="2"><b>reports/{id}</b></td></tr>
+      <tr><td align="left">PK</td><td align="left">id</td></tr>
+      <tr><td align="left">FK</td><td align="left">stationId</td></tr>
+      <tr><td align="left">FK</td><td align="left">uid</td></tr>
+      <tr><td align="left"></td><td align="left">type, note</td></tr>
+      <tr><td align="left"></td><td align="left">status, createdAt</td></tr>
+    </table>>];
+
+  Contribution [label=<
+    <table border="1" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#D9D2E9" colspan="2"><b>contributions/{id}</b></td></tr>
+      <tr><td align="left">PK</td><td align="left">id</td></tr>
+      <tr><td align="left">FK</td><td align="left">uid</td></tr>
+      <tr><td align="left"></td><td align="left">name, address</td></tr>
+      <tr><td align="left"></td><td align="left">lat, lng, operator</td></tr>
+      <tr><td align="left"></td><td align="left">powers, ports</td></tr>
+      <tr><td align="left"></td><td align="left">status, reason</td></tr>
+      <tr><td align="left"></td><td align="left">createdAt</td></tr>
+    </table>>];
+
+  Config [label=<
+    <table border="1" cellborder="1" cellspacing="0" cellpadding="4">
+      <tr><td bgcolor="#FFF2CC" colspan="2"><b>config/{id}</b></td></tr>
+      <tr><td align="left">PK</td><td align="left">id</td></tr>
+      <tr><td align="left"></td><td align="left">seedVersion</td></tr>
+      <tr><td align="left"></td><td align="left">minAppVersion</td></tr>
+    </table>>];
+
+  User -> SavedList [label="1..N", arrowhead=crow];
+  SavedList -> SavedItem [label="1..N", arrowhead=crow];
+  Station -> SavedItem [label="1..N", arrowhead=crow];
+  User -> Review [label="1..N", arrowhead=crow];
+  Station -> Review [label="1..N", arrowhead=crow];
+  User -> Report [label="1..N", arrowhead=crow];
+  Station -> Report [label="1..N", arrowhead=crow];
+  User -> Contribution [label="1..N", arrowhead=crow];
+  Contribution -> Station [label="duyệt", style=dashed, arrowhead=normal];
+
+}

@@ -1,6 +1,7 @@
 package com.thinhnk.fastapp.auth
 
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
@@ -25,6 +26,8 @@ class UserProfileRepository(
                     "email" to (user.email ?: ""),
                     "displayName" to (user.displayName ?: ""),
                     "providers" to user.providerData.map { it.providerId },
+                    "role" to "user",
+                    "disabled" to false,
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp(),
                     "settings" to mapOf(
@@ -46,5 +49,14 @@ class UserProfileRepository(
                 ),
             ).await()
         }
+    }
+
+    suspend fun updateDisplayName(user: FirebaseUser, name: String) {
+        firestore.collection("users").document(user.uid)
+            .update("displayName", name)
+            .await()
+        user.updateProfile(
+            UserProfileChangeRequest.Builder().setDisplayName(name).build(),
+        ).await()
     }
 }

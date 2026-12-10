@@ -1,6 +1,7 @@
 package com.thinhnk.fastapp.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -194,9 +195,16 @@ private fun hasLocationPermission(context: Context): Boolean =
             Manifest.permission.ACCESS_FINE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED
 
+@SuppressLint("MissingPermission")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MapScreen(app: FastApp, stations: List<StationEntity>) {
+fun MapScreen(
+    app: FastApp,
+    stations: List<StationEntity>,
+    onOpenSearch: () -> Unit = {},
+    onOpenDetail: (String) -> Unit = {},
+    onOpenStationList: () -> Unit = {},
+) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -253,7 +261,8 @@ fun MapScreen(app: FastApp, stations: List<StationEntity>) {
 
     val filteredStations = remember(stations, onlyDc, onlyActive) {
         stations.filter { station ->
-            (!onlyDc || station.isDc) && (!onlyActive || station.status == "active")
+            station.status != "hidden" &&
+                (!onlyDc || station.isDc) && (!onlyActive || station.status == "active")
         }
     }
     val filteredState = rememberUpdatedState(filteredStations)
@@ -265,7 +274,10 @@ fun MapScreen(app: FastApp, stations: List<StationEntity>) {
     val nearby = remember(stations, userLocation, onlyDc, onlyActive) {
         val location = userLocation ?: return@remember emptyList()
         stations.asSequence()
-            .filter { (!onlyDc || it.isDc) && (!onlyActive || it.status == "active") }
+            .filter {
+                it.status != "hidden" &&
+                    (!onlyDc || it.isDc) && (!onlyActive || it.status == "active")
+            }
             .map { NearbyStation(it, distanceMeters(location.latitude, location.longitude, it.lat, it.lng)) }
             .filter { it.distanceMeters <= NEARBY_RADIUS_METERS }
             .sortedBy { it.distanceMeters }
@@ -591,6 +603,13 @@ fun MapScreen(app: FastApp, stations: List<StationEntity>) {
                 )
             }
 
+            TextButton(onClick = onOpenSearch) {
+                Text("Tìm kiếm & lọc nâng cao")
+            }
+            TextButton(onClick = onOpenStationList) {
+                Text("Danh sách trạm")
+            }
+
             if (results.isNotEmpty()) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     LazyColumn(modifier = Modifier.heightIn(max = 300.dp)) {
@@ -700,8 +719,12 @@ fun MapScreen(app: FastApp, stations: List<StationEntity>) {
                     },
                     onToggleSave = {
                         scope.launch {
+                            val uid = app.authRepository.currentUser?.uid
                             if (station.id in savedIds) {
                                 app.savedDao.removeItem(listId, station.id)
+                                if (uid != null) {
+                                    runCatching { app.savedRemoteRepository.remove(uid, station.id) }
+                                }
                             } else {
                                 app.savedDao.addItem(
                                     SavedItemEntity(
@@ -710,9 +733,21 @@ fun MapScreen(app: FastApp, stations: List<StationEntity>) {
                                         addedAt = System.currentTimeMillis(),
                                     ),
                                 )
+                                if (uid != null) {
+                                    val list = app.savedDao.findList(listId)
+                                    runCatching {
+                                        app.savedRemoteRepository.save(
+                                            uid = uid,
+                                            listId = listId,
+                                            listName = list?.name ?: "Trạm đã lưu",
+                                            stationId = station.id,
+                                        )
+                                    }
+                                }
                             }
                         }
                     },
+                    onOpenDetail = { onOpenDetail(station.id) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -868,6 +903,7 @@ private fun StationCard(
     onClose: () -> Unit,
     onNavigate: () -> Unit,
     onToggleSave: () -> Unit,
+    onOpenDetail: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -942,6 +978,9 @@ private fun StationCard(
                 OutlinedButton(onClick = onNavigate) {
                     Text("Đi tới")
                 }
+            }
+            TextButton(onClick = onOpenDetail) {
+                Text("Xem đầy đủ →")
             }
 
             Text(

@@ -39,6 +39,9 @@ data class StationEntity(
     @ColumnInfo(defaultValue = "")
     val updatedAt: String,
     val source: String,
+    /** Thời điểm bản ghi trên Firestore thay đổi (millis). 0 = chỉ có trong seed. */
+    @ColumnInfo(defaultValue = "0")
+    val remoteUpdatedAt: Long = 0L,
 ) {
     val powerList: List<Double>
         get() = powers.split(',').mapNotNull { it.trim().toDoubleOrNull() }
